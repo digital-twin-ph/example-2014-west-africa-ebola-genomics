@@ -1,0 +1,53 @@
+NOTICE — Third-Party Data & Attribution
+========================================
+
+This worked-example repository bundles compact, openly licensed data derived
+from two independent sources, each retaining its own licence and attribution:
+
+1. EBOV Makona genomic metadata, study summary, WHO case counts, and
+   phylogeographic district summaries (`data/*.csv`)
+   - Source: https://github.com/ebov/space-time
+     pinned at commit 9db59a4cee2c9bbe039fee10776e7a3e6f94d3f4
+   - Citation: Dudas G, Carvalho LM, Bedford T, Tatem AJ, Baele G, Faria NR,
+     Park DJ, Ladner JT, Arias A, Asogun D, Bielejec F, Caddy SL, Cotten M,
+     D'Ambrozio J, Dellicour S, Di Caro A, Diclaro JW, Duraffour S, Elmore MJ,
+     Fakoli LS, Faye O, Gilbert ML, Gevao SM, Gire S, Gladden-Young A,
+     Gnirke A, Goba A, Grant DS, Haagmans BL, Hiscox JA, Jah U, Kugelman JR,
+     Liu D, Lu J, Malboeuf CM, Mate S, Matthews DA, Matranga CB, Meredith LW,
+     Qu J, Quick J, Pas SD, Phan MVT, Pollakis G, Reusken CB,
+     Sanchez-Lockhart M, Schaffner SF, Schieffelin JS, Sealfon RS,
+     Simon-Loriere E, Smits SL, Stoecker K, Thorne L, Tobin EA, Vandi MA,
+     Watson SJ, West K, Whitmer S, Wiley MR, Winnicki SM, Wohl S, Wölfel R,
+     Yozwiak NL, Andersen KG, Blyden SO, Bolay F, Carroll MW, Dahn B, Diallo B,
+     Formenty P, Fraser C, Gao GF, Garry RF, Goodfellow I, Günther S, Happi CT,
+     Holmes EC, Kargbo B, Keïta S, Kellam P, Koopmans MPG, Kuhn JH, Loman NJ,
+     Magassouba N, Naidoo D, Nichol ST, Nyenswah T, Palacios G, Pybus OG,
+     Sabeti PC, Sall A, Ströher U, Wurie I, Suchard MA, Lemey P, Rambaut A.
+     "Virus genomes reveal factors that spread and sustained the Ebola
+     epidemic." Nature 544, 309–315 (2017). doi:10.1038/nature22040.
+   - Underlying sequences: deposited in INSDC / NCBI GenBank (see accession
+     column in data/makona-1610-genomes.csv).
+   - Licence: Creative Commons Attribution-ShareAlike 4.0 International
+     (CC BY-SA 4.0; full text in LICENSE). Any adaptation of these data files
+     must carry attribution and be shared under CC BY-SA 4.0.
+   - Excluded upstream file: ebov/space-time's Data/location_data_v3.geojson
+     uses GADM v2 identifiers and is NOT redistributed in this repository.
+
+2. Administrative boundaries (`geo/west-africa-63-districts.geojson`)
+   - Source: geoBoundaries gbOpen snapshot
+     1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc
+     - Guinea ADM2 (34 prefectures, 2017): World Food Programme, OCHA ROWCA
+     - Liberia ADM1 (15 counties, 2021): UNMIL, OCHA ROWCA
+     - Sierra Leone ADM2 (14 districts, 2017): Government of Sierra Leone,
+       OCHA ROWCA
+   - Citation: Runfola D, Anderson A, Baier H, Crittenden M, Dowker E,
+     Fuhrig S, Goodman S, Grimsley G, Layko R, Melville G, Oberman M,
+     Oberman J, Peck S, Phipps S, Scott A, Snelgrove J, Stoner E,
+     Thibeault A, Tieman K, Tushman M, Van Etten J. "geoBoundaries: A global
+     database of political administrative boundaries." PLoS ONE 15(4):
+     e0231866 (2020). doi:10.1371/journal.pone.0231866.
+   - Licence: Creative Commons Attribution 3.0 Intergovernmental Organisations
+     (CC BY 3.0 IGO).
+
+3. Preparation and build scripts (`scripts/prepare.py`, `scripts/build-project.mjs`)
+   - Licence: Apache-2.0.

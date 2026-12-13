@@ -1,0 +1,172 @@
+{
+ "schema": "fieldwork/example-provenance/1",
+ "retrieved": "2026-12-13",
+ "title": "West Africa Ebola virus (Makona) genomic epidemiology, 2014–2015",
+ "source": "https://github.com/ebov/space-time/tree/9db59a4cee2c9bbe039fee10776e7a3e6f94d3f4",
+ "publisher": "GitHub (ebov/space-time) and geoBoundaries (gbOpen)",
+ "doi": "10.1038/nature22040",
+ "authors": [
+  "Dudas, Gytis",
+  "Carvalho, Luiz Max",
+  "Bedford, Trevor",
+  "Tatem, Andrew J.",
+  "Baele, Guy",
+  "Faria, Nuno R.",
+  "Lemey, Philippe",
+  "Rambaut, Andrew",
+  "and collaborators"
+ ],
+ "archives": [
+  {
+   "file": "Makona_1610_metadata_2016-06-23.csv",
+   "url": "https://raw.githubusercontent.com/ebov/space-time/9db59a4cee2c9bbe039fee10776e7a3e6f94d3f4/Data/Makona_1610_metadata_2016-06-23.csv",
+   "bytes": 256308,
+   "sha256": "275b0a34e3b4039d81fe934c38f934c3f8181baf178dfbfd7d2ba8a36893b57f"
+  },
+  {
+   "file": "Makona_1610_studies.csv",
+   "url": "https://raw.githubusercontent.com/ebov/space-time/9db59a4cee2c9bbe039fee10776e7a3e6f94d3f4/Data/Makona_1610_studies.csv",
+   "bytes": 1871,
+   "sha256": "cf30214e871c9babc045056e1992d794cbffa87cd199231f773ff94a3c41523d"
+  },
+  {
+   "file": "Location_Data_2016-05-27.csv",
+   "url": "https://raw.githubusercontent.com/ebov/space-time/9db59a4cee2c9bbe039fee10776e7a3e6f94d3f4/Data/Location_Data_2016-05-27.csv",
+   "bytes": 44271,
+   "sha256": "26178f7003920ffada0ce0c8b672d8c4e7479570643eb93c453da3e68ad63630"
+  },
+  {
+   "file": "Computed_Data_2016-08-26.csv",
+   "url": "https://raw.githubusercontent.com/ebov/space-time/9db59a4cee2c9bbe039fee10776e7a3e6f94d3f4/Data/Computed_Data_2016-08-26.csv",
+   "bytes": 17453,
+   "sha256": "204750ec9a7c3c49dd3161660bba3a041c09f518f973964ed2ffd80bb0f8da78"
+  },
+  {
+   "file": "EBOV_maxCases.csv",
+   "url": "https://raw.githubusercontent.com/ebov/space-time/9db59a4cee2c9bbe039fee10776e7a3e6f94d3f4/Scripts/notebooks/auxiliaries/EBOV_maxCases.csv",
+   "bytes": 15390,
+   "sha256": "4491afda459ab80125dc3998eddd160d401e3fd7941fe3cc84aaf742e05f921f"
+  },
+  {
+   "file": "geoBoundaries-GIN-ADM2_simplified.geojson",
+   "url": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/GIN/ADM2/geoBoundaries-GIN-ADM2_simplified.geojson",
+   "bytes": 276088,
+   "sha256": "c8c5aa13e31b06a154e82d816e93d9009f25e0c0cb149872f1e7834a37c557ea"
+  },
+  {
+   "file": "geoBoundaries-LBR-ADM1_simplified.geojson",
+   "url": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/LBR/ADM1/geoBoundaries-LBR-ADM1_simplified.geojson",
+   "bytes": 297104,
+   "sha256": "d924da886b63e9b75309bca57e1dccc8633196f0118d6a25155e45038ef8271c"
+  },
+  {
+   "file": "geoBoundaries-SLE-ADM2_simplified.geojson",
+   "url": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/SLE/ADM2/geoBoundaries-SLE-ADM2_simplified.geojson",
+   "bytes": 318889,
+   "sha256": "bfddc17383b882e2680790d27fbd7320c99f3a3843090c138c7fb89f8be34c8b"
+  }
+ ],
+ "licence": {
+  "stated": "CC-BY-SA-4.0 for data derived from ebov/space-time; CC-BY-3.0-IGO for administrative boundaries from geoBoundaries (WFP, UNMIL, Government of Sierra Leone, OCHA ROWCA); Apache-2.0 for scripts/",
+  "note": "ebov/space-time's README prose says 'Creative Commons Attribution 4.0 license', while its LICENSE file and hyperlink are CC-BY-SA-4.0 (Attribution-ShareAlike 4.0 International); this repository honours the stricter CC-BY-SA-4.0 licence. ebov/space-time's Data/location_data_v3.geojson carries GADM v2 IDs and is NOT redistributed here; all 63 administrative units come from geoBoundaries gbOpen under CC BY 3.0 IGO."
+ },
+ "derivation": "Deterministic build via scripts/prepare.py from pinned ebov/space-time@9db59a4c and geoBoundaries snapshot 1c423398. Dates converted from DD/MM/YYYY to ISO YYYY-MM-DD with date_source ('collection' vs 'imputed') preserved. Three district spellings reconciled explicitly (GIN Yamou -> Yomou, SLE WesternRural -> Western Area Rural, SLE WesternUrban -> Western Area Urban) and one study label reconciled (Schibler et al, University of Geneva -> Schibler et al). Raw sequencing platform spellings preserved in data/makona-1610-genomes.csv so Workflow 2's Apply ruleset demonstrates live cleaning.",
+ "files": [
+  {
+   "file": "data/makona-1610-genomes.csv",
+   "rows": 1610,
+   "bytes": 194527,
+   "sha256": "5292325c980db8b3a5b5f7ca89541be85a0ccd6c1042489d7652de2979184467"
+  },
+  {
+   "file": "data/makona-1610-studies.csv",
+   "rows": 18,
+   "bytes": 2149,
+   "sha256": "cd8319e993cafb5f50a364daa3f0ffedbf1a3b335673d2bac05adc881cf4366f"
+  },
+  {
+   "file": "data/district-summary.csv",
+   "rows": 63,
+   "bytes": 8632,
+   "sha256": "f1f7b023bdd5b8e7fdd9ba7b0ccd4e53bcf1e3ea92f130a76ef5bbe95321bbe7"
+  },
+  {
+   "file": "data/who-weekly-cases.csv",
+   "rows": 6237,
+   "bytes": 218075,
+   "sha256": "46192f9174681a90a37b51cf77d06ad54323988c9c261ec45fe035be39458b54"
+  },
+  {
+   "file": "geo/west-africa-63-districts.geojson",
+   "features": 63,
+   "bytes": 478907,
+   "sha256": "9db466584b3d077168f8dab1a0b968b448bac5790961c3dae1b6749a31debb8d"
+  },
+  {
+   "file": "geo/district-name-map.csv",
+   "rows": 63,
+   "bytes": 4341,
+   "sha256": "a82bf4f76c9b61d6b195e40b9a0fb38565b80f2639dec34f03581fb3ac2d1f2c"
+  },
+  {
+   "file": "notes/01-mental-model-five-questions.png",
+   "bytes": 450859,
+   "sha256": "f854ac55c89b9603186a3a9c0316ea4fb405302df70f1ad73feb9652b6c910dd"
+  },
+  {
+   "file": "notes/02-surveillance-funnel.png",
+   "bytes": 396650,
+   "sha256": "c16f3a60269232e065799702193d4f6a9fdacc44c5aa35fdd1d0515b9d168413"
+  },
+  {
+   "file": "notes/03-gp82-sweep-mental-model.png",
+   "bytes": 309186,
+   "sha256": "23121977449cf8b59750c56231560193509cb4523d0ff26f23283b9eaeedff47"
+  },
+  {
+   "file": "notes/04-workflow-pipeline-anatomy.png",
+   "bytes": 321153,
+   "sha256": "dc9577d9e558a2ed75482dc34b60d142041a7e36ae2f1e14875b3a1f5833d639"
+  },
+  {
+   "file": "notes/05-four-guardrails-genomic-epi.png",
+   "bytes": 273027,
+   "sha256": "98df787f91a29b67bba55aae0d6d17252e12d2f482d8a0cfa3d99f3a0512e964"
+  },
+  {
+   "file": "manual.json",
+   "workflows": 5,
+   "bytes": 14681,
+   "sha256": "132de6642716459d9deb1f70491703c9aa4fef8b40c791a861ad9ee1ae042f71"
+  },
+  {
+   "file": "fieldwork-project.json.gz",
+   "workflows": 5,
+   "chapters": 8,
+   "exploreStops": 5,
+   "embeddedImages": 5,
+   "bytes": 1934461,
+   "sha256": "842b744df548361cbc38e730667aaf8a5ddd87f9695e6259bec03874f6c3875e"
+  }
+ ],
+ "verification": {
+  "genomes": "1,610 rows (SLE 1,031; GIN 368; LBR 209; unknown 2); 1,368 matched to the 63 units, 224 missing district, 18 labelled WesternArea (unsplit)",
+  "whoCases": "21,803 cumulative WHO cases in both district-summary.csv and who-weekly-cases.csv (GIN 4,006; SLE 12,233; LBR 5,564)",
+  "boundaryMatch": "63 of 63 GIN/LBR/SLE units matched to geoBoundaries gbOpen (GIN ADM2: 34, LBR ADM1: 15, SLE ADM2: 14)",
+  "studies": "18 studies summing to exactly 1,610 genomes"
+ },
+ "findings": [
+  "224 of 1,610 genomes (13.9%) lack an admin-2 district, and 18 more in Sierra Leone are recorded only as WesternArea (neither Rural nor Urban).",
+  "10 districts reporting WHO Ebola cases have zero sequenced genomes, including Boffa (52 WHO cases) and Telimele (43 WHO cases) in Guinea.",
+  "District-placed sequencing coverage varies 3.6-fold across countries (Guinea 9.1%, Sierra Leone 7.1%, Liberia 2.5%) and from 0.0% to 50.0% across districts with >= 20 WHO cases.",
+  "The raw platform column spells Ion Torrent three ways ('Ion Torrent ', 'IonTorrent', 'Ion Torrent'), and Makona_1610_metadata writes 'Schibler et al, University of Geneva' where Makona_1610_studies writes 'Schibler et al'.",
+  "29 of 1,610 genome dates are imputed by bracketing sequential sample IDs rather than exact collection dates; 132 lacked a GenBank accession at the 2016 snapshot.",
+  "GP82-V reached 99.6% in Sierra Leone and 99.5% in Liberia versus 67.7% in Guinea (ratio 1.47, 95% CI 1.37–1.58), with a 2015-Q2 rebound of ancestral GP82-A in Guinea (20.7% (34/164)) coinciding with portable MinION sequencing."
+ ],
+ "limits": [
+  "Phase A uses upstream-curated metadata and phylogeographic summaries from Dudas et al. (2017); it does not parse FASTA sequences or build phylogenetic trees in Fieldwork.",
+  "Genetic closeness or shared GP82 state cannot establish direction of transmission or prove who infected whom without epidemiological linkage.",
+  "Genome collection date is not symptom onset date, and sequencing intensity varied sharply by district, country, and epidemic phase.",
+  "District viral introductions and persistence days in Workflow 4 are upstream BEAST phylogeography outputs from Dudas et al. (2017), not recomputed inside Fieldwork."
+ ]
+}

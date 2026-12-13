@@ -1,0 +1,592 @@
+{
+  "schema": "fieldwork/worked-example-manual/1",
+  "example": "urn:fieldwork:example:west-africa-ebola-genomics-2014",
+  "intro": "Five workflows exploring 1,610 West Africa Ebola virus (Makona) genomes beside 21,803 cumulative WHO district cases (Dudas et al., Nature 2017). Every file is carried in this example repository so all five workflows run offline on a fresh device.",
+  "workflows": [
+    {
+      "name": "Where did genomic surveillance look? Genomes vs. WHO cases across 63 districts",
+      "steps": [
+        {
+          "note": "Start with the 63 administrative units of Guinea (34 prefectures), Liberia (15 counties), and Sierra Leone (14 districts) from geoBoundaries (CC BY 3.0 IGO), paired with cumulative WHO cases and sequenced genomes per district."
+        },
+        {
+          "source": {
+            "site": "ebov/space-time (Dudas et al., Nature 2017, CC BY-SA 4.0) & geoBoundaries (CC BY 3.0 IGO)",
+            "from": "https://github.com/ebov/space-time/tree/9db59a4cee2c9bbe039fee10776e7a3e6f94d3f4",
+            "names": [
+              "district-summary.csv",
+              "west-africa-63-districts.geojson"
+            ],
+            "how": "Prepared deterministically by scripts/prepare.py and carried in data/ and geo/."
+          }
+        },
+        {
+          "add": "study_area",
+          "as": "area"
+        },
+        {
+          "add": "table_input",
+          "as": "districts_wide"
+        },
+        {
+          "add": "table_input",
+          "as": "districts_long"
+        },
+        {
+          "add": "rate",
+          "as": "cov_rate"
+        },
+        {
+          "connect": {
+            "from": "districts_wide",
+            "to": "cov_rate",
+            "port": "records"
+          }
+        },
+        {
+          "add": "group_table",
+          "as": "country_totals"
+        },
+        {
+          "connect": {
+            "from": "districts_wide",
+            "to": "country_totals",
+            "port": "records"
+          }
+        },
+        {
+          "add": "rate",
+          "as": "country_rate"
+        },
+        {
+          "connect": {
+            "from": "country_totals",
+            "to": "country_rate",
+            "port": "records"
+          }
+        },
+        {
+          "add": "chart_output",
+          "as": "chart_country"
+        },
+        {
+          "connect": {
+            "from": "country_rate",
+            "to": "chart_country",
+            "port": "records"
+          }
+        },
+        {
+          "add": "apply_ruleset",
+          "as": "blind_spots"
+        },
+        {
+          "connect": {
+            "from": "districts_long",
+            "to": "blind_spots",
+            "port": "subjects"
+          }
+        },
+        {
+          "add": "table_output",
+          "as": "tbl_blind"
+        },
+        {
+          "connect": {
+            "from": "blind_spots",
+            "to": "tbl_blind",
+            "port": "table"
+          }
+        },
+        {
+          "add": "join_table_to_area",
+          "as": "join_cases"
+        },
+        {
+          "connect": {
+            "from": "districts_wide",
+            "to": "join_cases",
+            "port": "records"
+          }
+        },
+        {
+          "connect": {
+            "from": "area",
+            "to": "join_cases",
+            "port": "area"
+          }
+        },
+        {
+          "add": "map_output",
+          "as": "map_cases"
+        },
+        {
+          "connect": {
+            "from": "join_cases",
+            "to": "map_cases",
+            "port": "polygons"
+          }
+        },
+        {
+          "connect": {
+            "from": "area",
+            "to": "map_cases",
+            "port": "area"
+          }
+        },
+        {
+          "add": "join_table_to_area",
+          "as": "join_cov"
+        },
+        {
+          "connect": {
+            "from": "cov_rate",
+            "to": "join_cov",
+            "port": "records"
+          }
+        },
+        {
+          "connect": {
+            "from": "area",
+            "to": "join_cov",
+            "port": "area"
+          }
+        },
+        {
+          "add": "spatial_autocorrelation",
+          "as": "moran_cov"
+        },
+        {
+          "connect": {
+            "from": "join_cov",
+            "to": "moran_cov",
+            "port": "polygons"
+          }
+        },
+        {
+          "add": "map_output",
+          "as": "map_cov"
+        },
+        {
+          "connect": {
+            "from": "moran_cov",
+            "to": "map_cov",
+            "port": "polygons"
+          }
+        },
+        {
+          "connect": {
+            "from": "area",
+            "to": "map_cov",
+            "port": "area"
+          }
+        },
+        {
+          "run": true
+        },
+        {
+          "see": "Guinea (9.1%) and Sierra Leone (7.1%) sequenced roughly 3× more of their WHO cases than Liberia (2.5%), ten outbreak districts (including Boffa with 52 cases and Telimele with 43) had zero genomes, and Moran's I across 56 outbreak districts is -0.067 (p = 0.587)"
+        }
+      ]
+    },
+    {
+      "name": "Did weekly sequencing track the WHO epidemic curve?",
+      "steps": [
+        {
+          "note": "Compare the 1,610 sequenced genomes by collection week against the 99-week WHO district case series, while reconciling the three spellings of Ion Torrent with Apply ruleset."
+        },
+        {
+          "add": "table_input",
+          "as": "genomes"
+        },
+        {
+          "add": "table_input",
+          "as": "who_weekly"
+        },
+        {
+          "add": "apply_ruleset",
+          "as": "clean_plat"
+        },
+        {
+          "connect": {
+            "from": "genomes",
+            "to": "clean_plat",
+            "port": "subjects"
+          }
+        },
+        {
+          "add": "case_series",
+          "as": "genomes_by_country"
+        },
+        {
+          "connect": {
+            "from": "clean_plat",
+            "to": "genomes_by_country",
+            "port": "cases"
+          }
+        },
+        {
+          "add": "case_series",
+          "as": "genomes_by_plat"
+        },
+        {
+          "connect": {
+            "from": "clean_plat",
+            "to": "genomes_by_plat",
+            "port": "cases"
+          }
+        },
+        {
+          "add": "case_series",
+          "as": "who_by_country"
+        },
+        {
+          "connect": {
+            "from": "who_weekly",
+            "to": "who_by_country",
+            "port": "cases"
+          }
+        },
+        {
+          "add": "chart_output",
+          "as": "chart_gen_country"
+        },
+        {
+          "connect": {
+            "from": "genomes_by_country",
+            "to": "chart_gen_country",
+            "port": "records"
+          }
+        },
+        {
+          "add": "chart_output",
+          "as": "chart_who_country"
+        },
+        {
+          "connect": {
+            "from": "who_by_country",
+            "to": "chart_who_country",
+            "port": "records"
+          }
+        },
+        {
+          "add": "chart_output",
+          "as": "chart_plat"
+        },
+        {
+          "connect": {
+            "from": "genomes_by_plat",
+            "to": "chart_plat",
+            "port": "records"
+          }
+        },
+        {
+          "run": true
+        },
+        {
+          "see": "weekly genome curves peaking in Sierra Leone while Liberia's autumn 2014 WHO surge is sparsely sequenced, and portable MinION sequencing emerging in spring 2015"
+        }
+      ]
+    },
+    {
+      "name": "The GP82 (A82V) sweep across three countries",
+      "steps": [
+        {
+          "note": "Track the glycoprotein A82V variant over time, compare Sierra Leone and Liberia against Guinea in a two-by-two table, and map the district share of GP82-V."
+        },
+        {
+          "add": "study_area",
+          "as": "area"
+        },
+        {
+          "add": "table_input",
+          "as": "genomes"
+        },
+        {
+          "add": "select_rows",
+          "as": "known_gp82"
+        },
+        {
+          "connect": {
+            "from": "genomes",
+            "to": "known_gp82",
+            "port": "records"
+          }
+        },
+        {
+          "add": "select_rows",
+          "as": "known_country"
+        },
+        {
+          "connect": {
+            "from": "known_gp82",
+            "to": "known_country",
+            "port": "records"
+          }
+        },
+        {
+          "add": "apply_ruleset",
+          "as": "region_rule"
+        },
+        {
+          "connect": {
+            "from": "known_country",
+            "to": "region_rule",
+            "port": "subjects"
+          }
+        },
+        {
+          "add": "case_series",
+          "as": "gp82_series"
+        },
+        {
+          "connect": {
+            "from": "region_rule",
+            "to": "gp82_series",
+            "port": "cases"
+          }
+        },
+        {
+          "add": "two_by_two",
+          "as": "gp82_2x2"
+        },
+        {
+          "connect": {
+            "from": "region_rule",
+            "to": "gp82_2x2",
+            "port": "records"
+          }
+        },
+        {
+          "add": "chart_output",
+          "as": "chart_gp82"
+        },
+        {
+          "connect": {
+            "from": "gp82_series",
+            "to": "chart_gp82",
+            "port": "records"
+          }
+        },
+        {
+          "add": "table_output",
+          "as": "tbl_2x2"
+        },
+        {
+          "connect": {
+            "from": "gp82_2x2",
+            "to": "tbl_2x2",
+            "port": "table"
+          }
+        },
+        {
+          "add": "table_input",
+          "as": "district_gp82"
+        },
+        {
+          "add": "rate",
+          "as": "gp82_rate"
+        },
+        {
+          "connect": {
+            "from": "district_gp82",
+            "to": "gp82_rate",
+            "port": "records"
+          }
+        },
+        {
+          "add": "join_table_to_area",
+          "as": "join_gp82"
+        },
+        {
+          "connect": {
+            "from": "gp82_rate",
+            "to": "join_gp82",
+            "port": "records"
+          }
+        },
+        {
+          "connect": {
+            "from": "area",
+            "to": "join_gp82",
+            "port": "area"
+          }
+        },
+        {
+          "add": "map_output",
+          "as": "map_gp82"
+        },
+        {
+          "connect": {
+            "from": "join_gp82",
+            "to": "map_gp82",
+            "port": "polygons"
+          }
+        },
+        {
+          "connect": {
+            "from": "area",
+            "to": "map_gp82",
+            "port": "area"
+          }
+        },
+        {
+          "run": true
+        },
+        {
+          "see": "99.6% GP82-V in Sierra Leone and Liberia (1,235/1,240) versus 67.7% in Guinea (247/365; ratio 1.47, 95% CI 1.37 to 1.58), and Guinea's persistent GP82-A pocket on the map"
+        }
+      ]
+    },
+    {
+      "name": "What drove sequencing effort and viral introductions across districts?",
+      "steps": [
+        {
+          "note": "Model sequenced genomes against WHO cases (Poisson, adjusted for country) and Dudas et al.'s upstream BEAST-inferred viral introductions against WHO cases and population size (Linear)."
+        },
+        {
+          "add": "table_input",
+          "as": "seq_table"
+        },
+        {
+          "add": "select_rows",
+          "as": "outbreak_seq"
+        },
+        {
+          "connect": {
+            "from": "seq_table",
+            "to": "outbreak_seq",
+            "port": "records"
+          }
+        },
+        {
+          "add": "regression",
+          "as": "reg_seq"
+        },
+        {
+          "connect": {
+            "from": "outbreak_seq",
+            "to": "reg_seq",
+            "port": "records"
+          }
+        },
+        {
+          "add": "table_output",
+          "as": "tbl_reg_seq"
+        },
+        {
+          "connect": {
+            "from": "reg_seq",
+            "to": "tbl_reg_seq",
+            "port": "table"
+          }
+        },
+        {
+          "add": "table_input",
+          "as": "intro_table"
+        },
+        {
+          "add": "select_rows",
+          "as": "outbreak_intro"
+        },
+        {
+          "connect": {
+            "from": "intro_table",
+            "to": "outbreak_intro",
+            "port": "records"
+          }
+        },
+        {
+          "add": "regression",
+          "as": "reg_intro"
+        },
+        {
+          "connect": {
+            "from": "outbreak_intro",
+            "to": "reg_intro",
+            "port": "records"
+          }
+        },
+        {
+          "add": "table_output",
+          "as": "tbl_reg_intro"
+        },
+        {
+          "connect": {
+            "from": "reg_intro",
+            "to": "tbl_reg_intro",
+            "port": "table"
+          }
+        },
+        {
+          "run": true
+        },
+        {
+          "see": "rate ratio 1.074 genomes per 100 WHO cases (p = 3.0e-10) adjusted for country, and +1.47 inferred viral introductions per 100 WHO cases (p = 8.0e-11)"
+        }
+      ]
+    },
+    {
+      "name": "Across 18 sequencing studies: GP82-V and metadata completeness",
+      "steps": [
+        {
+          "note": "Pool GP82-V proportion and district-location completeness across the 18 contributing studies, stratified by each study's primary country."
+        },
+        {
+          "add": "table_input",
+          "as": "studies"
+        },
+        {
+          "add": "pool_estimates",
+          "as": "pool_gp82"
+        },
+        {
+          "connect": {
+            "from": "studies",
+            "to": "pool_gp82",
+            "port": "studies"
+          }
+        },
+        {
+          "add": "pool_estimates",
+          "as": "pool_loc"
+        },
+        {
+          "connect": {
+            "from": "studies",
+            "to": "pool_loc",
+            "port": "studies"
+          }
+        },
+        {
+          "add": "table_output",
+          "as": "tbl_pool_gp82"
+        },
+        {
+          "connect": {
+            "from": "pool_gp82",
+            "to": "tbl_pool_gp82",
+            "port": "table"
+          }
+        },
+        {
+          "add": "table_output",
+          "as": "tbl_pool_loc"
+        },
+        {
+          "connect": {
+            "from": "pool_loc",
+            "to": "tbl_pool_loc",
+            "port": "table"
+          }
+        },
+        {
+          "run": true
+        },
+        {
+          "see": "strong between-country difference in GP82-V (Guinea 69.2% vs. Liberia 97.9% and Sierra Leone 97.6%, Q = 28.41, p < 0.0001) alongside high within-country heterogeneity in district completeness (I² 73% to 81%)"
+        }
+      ]
+    }
+  ]
+}

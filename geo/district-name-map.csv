@@ -1,0 +1,64 @@
+country_iso,country,ebov_location,geoboundaries_shapeName,geoboundaries_shapeID,admin_level,match_kind
+GIN,Guinea,Beyla,Beyla,49546643B61238663992809,ADM2,exact
+GIN,Guinea,Boffa,Boffa,49546643B38864499602181,ADM2,exact
+GIN,Guinea,Boke,Boke,49546643B57120226425021,ADM2,exact
+GIN,Guinea,Conakry,Conakry,49546643B29247776226513,ADM2,exact
+GIN,Guinea,Coyah,Coyah,49546643B61702032280321,ADM2,exact
+GIN,Guinea,Dabola,Dabola,49546643B93693461345641,ADM2,exact
+GIN,Guinea,Dalaba,Dalaba,49546643B54901917722686,ADM2,exact
+GIN,Guinea,Dinguiraye,Dinguiraye,49546643B8348239056405,ADM2,exact
+GIN,Guinea,Dubreka,Dubreka,49546643B20116898332008,ADM2,exact
+GIN,Guinea,Faranah,Faranah,49546643B80456504828542,ADM2,exact
+GIN,Guinea,Forecariah,Forecariah,49546643B90846257605457,ADM2,exact
+GIN,Guinea,Fria,Fria,49546643B99930178329351,ADM2,exact
+GIN,Guinea,Gaoual,Gaoual,49546643B28661548838550,ADM2,exact
+GIN,Guinea,Gueckedou,Gueckedou,49546643B20526276358370,ADM2,exact
+GIN,Guinea,Kankan,Kankan,49546643B29721322070698,ADM2,exact
+GIN,Guinea,Kerouane,Kerouane,49546643B6018429350706,ADM2,exact
+GIN,Guinea,Kindia,Kindia,49546643B82751767083924,ADM2,exact
+GIN,Guinea,Kissidougou,Kissidougou,49546643B59034527585113,ADM2,exact
+GIN,Guinea,Koubia,Koubia,49546643B77076064318361,ADM2,exact
+GIN,Guinea,Koundara,Koundara,49546643B96982587885478,ADM2,exact
+GIN,Guinea,Kouroussa,Kouroussa,49546643B25969650419510,ADM2,exact
+GIN,Guinea,Labe,Labe,49546643B62226026687736,ADM2,exact
+GIN,Guinea,Lelouma,Lelouma,49546643B79531384041877,ADM2,exact
+GIN,Guinea,Lola,Lola,49546643B14657084308206,ADM2,exact
+GIN,Guinea,Macenta,Macenta,49546643B89321000346935,ADM2,exact
+GIN,Guinea,Mali,Mali,49546643B49159513129654,ADM2,exact
+GIN,Guinea,Mamou,Mamou,49546643B72815389499799,ADM2,exact
+GIN,Guinea,Mandiana,Mandiana,49546643B67473886511689,ADM2,exact
+GIN,Guinea,Nzerekore,Nzerekore,49546643B90650861539484,ADM2,exact
+GIN,Guinea,Pita,Pita,49546643B45846614697329,ADM2,exact
+GIN,Guinea,Siguiri,Siguiri,49546643B83328532988272,ADM2,exact
+GIN,Guinea,Telimele,Telimele,49546643B50480493924889,ADM2,exact
+GIN,Guinea,Tougue,Tougue,49546643B49131951551470,ADM2,exact
+GIN,Guinea,Yamou,Yomou,49546643B93814621089544,ADM2,explicit-reconciliation
+LBR,Liberia,Bomi,Bomi,1627179B80972729563959,ADM1,exact
+LBR,Liberia,Bong,Bong,1627179B61083292869492,ADM1,exact
+LBR,Liberia,Gbarpolu,Gbarpolu,1627179B68944354302681,ADM1,exact
+LBR,Liberia,GrandBassa,Grand Bassa,1627179B88241484252267,ADM1,normalised-punctuation
+LBR,Liberia,GrandCapeMount,Grand Cape Mount,1627179B74258959251724,ADM1,normalised-punctuation
+LBR,Liberia,GrandGedeh,Grand Gedeh,1627179B37296174914995,ADM1,normalised-punctuation
+LBR,Liberia,GrandKru,Grand Kru,1627179B73218899246114,ADM1,normalised-punctuation
+LBR,Liberia,Lofa,Lofa,1627179B56799731812869,ADM1,exact
+LBR,Liberia,Margibi,Margibi,1627179B42027709959095,ADM1,exact
+LBR,Liberia,Maryland,Maryland,1627179B42926997018975,ADM1,exact
+LBR,Liberia,Montserrado,Montserrado,1627179B44982627598129,ADM1,exact
+LBR,Liberia,Nimba,Nimba,1627179B84371361469065,ADM1,exact
+LBR,Liberia,RiverCess,Rivercess,1627179B71095179953326,ADM1,normalised-punctuation
+LBR,Liberia,RiverGee,River Gee,1627179B79218106656993,ADM1,normalised-punctuation
+LBR,Liberia,Sinoe,Sinoe,1627179B77023488056889,ADM1,exact
+SLE,Sierra Leone,Bo,Bo,65957751B93581480515289,ADM2,exact
+SLE,Sierra Leone,Bombali,Bombali,65957751B29483301504535,ADM2,exact
+SLE,Sierra Leone,Bonthe,Bonthe,65957751B90425188102960,ADM2,exact
+SLE,Sierra Leone,Kailahun,Kailahun,65957751B248885957650,ADM2,exact
+SLE,Sierra Leone,Kambia,Kambia,65957751B7874629800584,ADM2,exact
+SLE,Sierra Leone,Kenema,Kenema,65957751B6503620183485,ADM2,exact
+SLE,Sierra Leone,Koinadugu,Koinadugu,65957751B98964407864499,ADM2,exact
+SLE,Sierra Leone,Kono,Kono,65957751B39294828597109,ADM2,exact
+SLE,Sierra Leone,Moyamba,Moyamba,65957751B35726846399821,ADM2,exact
+SLE,Sierra Leone,PortLoko,Port Loko,65957751B90762568654783,ADM2,normalised-punctuation
+SLE,Sierra Leone,Pujehun,Pujehun,65957751B2614126839094,ADM2,exact
+SLE,Sierra Leone,Tonkolili,Tonkolili,65957751B39959109464342,ADM2,exact
+SLE,Sierra Leone,WesternRural,Western Area Rural,65957751B56468197775265,ADM2,explicit-reconciliation
+SLE,Sierra Leone,WesternUrban,Western Area Urban,65957751B7442620669158,ADM2,explicit-reconciliation
