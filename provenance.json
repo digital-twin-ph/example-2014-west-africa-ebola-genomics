@@ -110,28 +110,28 @@
   },
   {
    "file": "notes/01-mental-model-five-questions.png",
-   "bytes": 450859,
-   "sha256": "f854ac55c89b9603186a3a9c0316ea4fb405302df70f1ad73feb9652b6c910dd"
+   "bytes": 326577,
+   "sha256": "f6fb7c689b6c45799aca040e01985f726c7efadc6d1687fa33d8e54a3e93c1aa"
   },
   {
    "file": "notes/02-surveillance-funnel.png",
-   "bytes": 396650,
-   "sha256": "c16f3a60269232e065799702193d4f6a9fdacc44c5aa35fdd1d0515b9d168413"
+   "bytes": 320278,
+   "sha256": "0d8111df68c7fa8edb513556b93af7cf842b2def9fa6bef527fcd51c04e182b9"
   },
   {
    "file": "notes/03-gp82-sweep-mental-model.png",
-   "bytes": 309186,
-   "sha256": "23121977449cf8b59750c56231560193509cb4523d0ff26f23283b9eaeedff47"
+   "bytes": 230553,
+   "sha256": "8b5a7c745617ae5507b125ffda2a2d64cab81b312c024b7a74b3f5501c106aa1"
   },
   {
    "file": "notes/04-workflow-pipeline-anatomy.png",
-   "bytes": 321153,
-   "sha256": "dc9577d9e558a2ed75482dc34b60d142041a7e36ae2f1e14875b3a1f5833d639"
+   "bytes": 290471,
+   "sha256": "b69a14e7876e6e67f698215e8d015f8b3f2100cfad1d4f70872b4fdcca4a118b"
   },
   {
    "file": "notes/05-four-guardrails-genomic-epi.png",
-   "bytes": 273027,
-   "sha256": "98df787f91a29b67bba55aae0d6d17252e12d2f482d8a0cfa3d99f3a0512e964"
+   "bytes": 281529,
+   "sha256": "bf9640863d7300b72f7353d442bb2cbe44c61d6ddecdf31c1d90b9bf588dec01"
   },
   {
    "file": "manual.json",
@@ -145,8 +145,8 @@
    "chapters": 8,
    "exploreStops": 5,
    "embeddedImages": 5,
-   "bytes": 1934461,
-   "sha256": "842b744df548361cbc38e730667aaf8a5ddd87f9695e6259bec03874f6c3875e"
+   "bytes": 1637081,
+   "sha256": "8e12be707abec74f5a157bdb538dc040dc27e4509e02fb99c40a6c1f504ffe72"
   }
  ],
  "verification": {
