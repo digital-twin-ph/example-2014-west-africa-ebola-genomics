@@ -176,7 +176,7 @@ const U_COUNT = 'http://qudt.org/vocab/unit/NUM';
 // =========================================================================
 const wf1 = layoutWorkflow({
   schema: 'fieldwork/workflow/1',
-  name: 'Where did genomic surveillance look? Genomes vs. WHO cases across 63 districts',
+  name: 'Where did genomic surveillance look across 63 districts?',
   nodes: [
     makeStudyAreaNode('area'),
     makeWideTableNode('districts_wide', 'District genomes and WHO cases', districtsCsv, {
@@ -404,7 +404,7 @@ const wf2 = layoutWorkflow({
 // =========================================================================
 const wf3 = layoutWorkflow({
   schema: 'fieldwork/workflow/1',
-  name: 'The GP82 (A82V) sweep across three countries',
+  name: 'How fast did GP82 (A82V) sweep across three countries?',
   nodes: [
     makeStudyAreaNode('area'),
     makeLongTableNode('genomes', '1,610 Makona EBOV genomes', genomesCsv, {
@@ -590,7 +590,7 @@ const wf4 = layoutWorkflow({
 // =========================================================================
 const wf5 = layoutWorkflow({
   schema: 'fieldwork/workflow/1',
-  name: 'Across 18 sequencing studies: GP82-V and metadata completeness',
+  name: 'Why do 18 sequencing studies disagree on GP82-V and metadata completeness?',
   nodes: [
     makeWideTableNode('studies', '18 contributing sequencing studies', studiesCsv, {
       subjectKeys: ['reference', 'primary_country'],

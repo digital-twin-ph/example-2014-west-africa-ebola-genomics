@@ -4,7 +4,7 @@
   "intro": "Five workflows exploring 1,610 West Africa Ebola virus (Makona) genomes beside 21,803 cumulative WHO district cases (Dudas et al., Nature 2017). Every file is carried in this example repository so all five workflows run offline on a fresh device.",
   "workflows": [
     {
-      "name": "Where did genomic surveillance look? Genomes vs. WHO cases across 63 districts",
+      "name": "Where did genomic surveillance look across 63 districts?",
       "steps": [
         {
           "note": "Start with the 63 administrative units of Guinea (34 prefectures), Liberia (15 counties), and Sierra Leone (14 districts) from geoBoundaries (CC BY 3.0 IGO), paired with cumulative WHO cases and sequenced genomes per district."
@@ -289,7 +289,7 @@
       ]
     },
     {
-      "name": "The GP82 (A82V) sweep across three countries",
+      "name": "How fast did GP82 (A82V) sweep across three countries?",
       "steps": [
         {
           "note": "Track the glycoprotein A82V variant over time, compare Sierra Leone and Liberia against Guinea in a two-by-two table, and map the district share of GP82-V."
@@ -527,7 +527,7 @@
       ]
     },
     {
-      "name": "Across 18 sequencing studies: GP82-V and metadata completeness",
+      "name": "Why do 18 sequencing studies disagree on GP82-V and metadata completeness?",
       "steps": [
         {
           "note": "Pool GP82-V proportion and district-location completeness across the 18 contributing studies, stratified by each study's primary country."
