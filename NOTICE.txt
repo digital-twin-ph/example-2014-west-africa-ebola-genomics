@@ -49,5 +49,17 @@ from two independent sources, each retaining its own licence and attribution:
    - Licence: Creative Commons Attribution 3.0 Intergovernmental Organisations
      (CC BY 3.0 IGO).
 
-3. Preparation and build scripts (`scripts/prepare.py`, `scripts/build-project.mjs`)
+3. Country outlines (`geo/west-africa-3-countries-adm0.geojson`)
+   - Source: Natural Earth 5.1.2, Admin 0 countries, 1:50m, via the
+     digital-twin-ph boundaries repository (ALL/ADM0-natural-earth-50m).
+   - Units: Guinea, Sierra Leone, Liberia; 613 vertices in all.
+   - Why Natural Earth and not geoBoundaries: one source draws the borders the
+     three countries share, so they meet. geoBoundaries carries no Guinea ADM0
+     outside its share-alike set, and mixing sources leaves slivers along the
+     Guinea-Sierra Leone border that a map would draw as real.
+   - Drawn for context only: nothing clips, counts or joins to these outlines.
+   - Licence: Public domain. Natural Earth states no restrictions on use.
+     https://www.naturalearthdata.com/about/terms-of-use/
+
+4. Preparation and build scripts (`scripts/prepare.py`, `scripts/build-project.mjs`)
    - Licence: Apache-2.0.

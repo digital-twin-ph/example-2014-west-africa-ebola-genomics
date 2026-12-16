@@ -107,6 +107,103 @@ const studiesCsv = loadCsv('data/makona-1610-studies.csv');
 const districtsCsv = loadCsv('data/district-summary.csv');
 const weeklyCsv = loadCsv('data/who-weekly-cases.csv');
 
+/** THE THREE COUNTRIES' OUTLINES, as the study area carries them for context (0.216): one geometry whose parts follow
+ *  the first country's, and one provenance for each country, because a licence is the country's own and not the
+ *  region's to inherit. Natural Earth 1:50m draws all three, so the borders they share are drawn once. */
+const countryOutlineRaw = JSON.parse(readFileSync(join(REPO, 'geo/west-africa-3-countries-adm0.geojson'), 'utf8'));
+const countryOutlineGeometry = {
+  type: 'MultiPolygon',
+  coordinates: countryOutlineRaw.features.flatMap(f =>
+    f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates),
+};
+const countryOutlineProvenance = countryOutlineRaw.features.map(f => {
+  const parts = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
+  const vertices = parts.reduce((n, poly) => n + poly.reduce((m, ring) => m + ring.length, 0), 0);
+  return {
+    boundaryID: `${f.properties.shapeISO}-ADM0-NE50M`,
+    unitID: f.properties.shapeISO,
+    unitName: f.properties.shapeName,
+    source: f.properties.source,
+    licence: f.properties.licence,
+    licenceSource: 'https://www.naturalearthdata.com/about/terms-of-use/',
+    yearRepresented: '2022',
+    canonical: 'country',
+    retrievedFrom: 'geo/west-africa-3-countries-adm0.geojson',
+    retrievedAt: '2026-12-16T00:00:00.000Z',
+    vertices,
+    publishedHash: boundaryFingerprint({type: f.geometry.type, coordinates: f.geometry.coordinates}),
+    cartographic: {scale: '1:50,000,000'},
+  };
+});
+
+/** THE DISTRICT CENTRES THE CROSSING IS DRAWN BETWEEN, area-weighted from the example's own 63 polygons rather than
+ *  typed in, so a line always ends inside the district it names. */
+function districtCentre(name) {
+  const feature = geoJson.features.find(f => f.properties.shapeName === name);
+  if (!feature) throw new Error(`No district named ${name} in the 63-district file`);
+  const polys = feature.geometry.type === 'Polygon' ? [feature.geometry.coordinates] : feature.geometry.coordinates;
+  let ax = 0, ay = 0, total = 0;
+  for (const poly of polys) {
+    const ring = poly[0];
+    let a = 0, cx = 0, cy = 0;
+    for (let i = 0; i < ring.length; i++) {
+      const [x0, y0] = ring[i], [x1, y1] = ring[(i + 1) % ring.length];
+      const cross = x0 * y1 - x1 * y0;
+      a += cross; cx += (x0 + x1) * cross; cy += (y0 + y1) * cross;
+    }
+    if (a === 0) continue;
+    a *= 0.5;
+    ax += (cx / (6 * a)) * Math.abs(a); ay += (cy / (6 * a)) * Math.abs(a); total += Math.abs(a);
+  }
+  return [Number((ax / total).toFixed(6)), Number((ay / total).toFixed(6))];
+}
+
+/** THE OUTLINES OF THE OUTBREAK DISTRICTS WITH NO GENOMES, as lines: each district in the summary with WHO cases and
+ *  no sequenced genomes, named with its case count, so switching the layer on says what the shading cannot. */
+function blindSpotOutlines() {
+  const at = (name) => districtsCsv.headers.indexOf(name);
+  const district = at('district'), country = at('country'), cases = at('who_cases'), genomes = at('sequenced_genomes');
+  const blind = districtsCsv.rows
+    .filter(r => Number(r[cases] || 0) > 0 && Number(r[genomes] || 0) === 0)
+    .map(r => ({name: r[district], country: r[country], cases: Number(r[cases])}));
+  return blind.map(({name, country: where, cases: n}) => {
+    const feature = geoJson.features.find(f => f.properties.shapeName === name);
+    if (!feature) throw new Error(`No district named ${name} in the 63-district file`);
+    const polys = feature.geometry.type === 'Polygon' ? [feature.geometry.coordinates] : feature.geometry.coordinates;
+    return {
+      type: 'Feature', id: `no-genomes-${feature.properties.shapeID}`,
+      properties: {name: `${name}, ${where}: ${n.toLocaleString('en')} WHO cases, no genomes`, who_cases: n},
+      geometry: {type: 'MultiLineString', coordinates: polys.flatMap(poly => poly)},
+    };
+  });
+}
+
+/** EACH COUNTRY'S NATIONAL SURGE, computed from the WHO weekly file rather than read off a published
+ *  narrative: its districts' cases summed by week, then the first and last week at or above half that
+ *  country's busiest week. The weeks between them are inside the window whether or not each one clears
+ *  the half, because a surge is a period and not a set of weeks. Half the peak is stated in the charts'
+ *  subtitles, so a reader can recompute the shading from the same column. */
+function surgeWindows(file, {share = 0.5} = {}) {
+  const at = (name) => file.headers.indexOf(name);
+  const country = at('country'), week = at('week_start'), cases = at('who_cases');
+  const weekly = new Map();
+  for (const row of file.rows) {
+    const by = weekly.get(row[country]) ?? new Map();
+    by.set(row[week], (by.get(row[week]) ?? 0) + Number(row[cases] || 0));
+    weekly.set(row[country], by);
+  }
+  return [...weekly].map(([name, by]) => {
+    const weeks = [...by].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
+    const peak = Math.max(...weeks.map(([, n]) => n));
+    const surging = weeks.filter(([, n]) => n >= peak * share);
+    return {from: surging[0][0], to: surging.at(-1)[0], label: `${name} surge`,
+      peakWeek: weeks.find(([, n]) => n === peak)[0], peak};
+  }).sort((a, b) => a.from < b.from ? -1 : a.from > b.from ? 1 : 0);
+}
+const surges = surgeWindows(weeklyCsv);
+const surgePeriods = surges.map(({from, to, label}) => ({from, to, label}));
+const surgeSaid = surges.map(s => `${s.label} ${s.from} to ${s.to}, peak week ${s.peakWeek} (${s.peak} cases)`).join('; ');
+
 const geoPath = join(REPO, 'geo/west-africa-63-districts.geojson');
 const geoRaw = readFileSync(geoPath);
 const geoJson = JSON.parse(geoRaw.toString('utf8'));
@@ -135,6 +232,16 @@ function makeStudyAreaNode(id, label = 'Guinea, Liberia and Sierra Leone (63 uni
       selectionMode: 'polygon',
       spatialReference: defaultSpatialReference(),
       geometry,
+      // THE THREE COUNTRIES' OUTLINES, for context only (the practitioner, 2026-12-16: *"The country borders are not
+      // visible so hard to differentiate Guinea from Liberia and Sierra Leone"*). Natural Earth 1:50m for all three,
+      // not geoBoundaries, because one source draws the borders they share once: geoBoundaries has no Guinea ADM0
+      // outside its share-alike set, and mixing sources leaves slivers along the Guinea-Sierra Leone border the map
+      // would draw as real. Drawn, never measured against.
+      countryOutline: {
+        geometry: countryOutlineGeometry,
+        provenance: countryOutlineProvenance[0],
+        others: countryOutlineProvenance.slice(1),
+      },
       boundary: {
         boundaryID: 'GIN-ADM2+LBR-ADM1+SLE-ADM2',
         unitID: unitList.map(u => u.id).join(' '),
@@ -262,6 +369,8 @@ const wf1 = layoutWorkflow({
       params: {
         label: 'WHO Ebola cases across 63 districts',
         mapTitle: 'Cumulative WHO Ebola cases across Guinea, Liberia, and Sierra Leone',
+        // The three countries told apart on every map of them (the practitioner, 2026-12-16).
+        outlineStyle: {line: 'solid', width: 'thick', colour: '#c0392b'},
         sourceNote: 'WHO district case counts compiled in Dudas et al., Nature 2017 (ebov/space-time, CC BY-SA 4.0); boundaries via geoBoundaries (CC BY 3.0 IGO).',
       },
     },
@@ -270,6 +379,8 @@ const wf1 = layoutWorkflow({
       params: {
         label: 'Sequencing coverage and spatial clusters',
         mapTitle: 'Sequenced genomes per 100 WHO Ebola cases, with local Moran clusters',
+        // The three countries told apart on every map of them (the practitioner, 2026-12-16).
+        outlineStyle: {line: 'solid', width: 'thick', colour: '#c0392b'},
         sourceNote: '1,368 district-placed Makona genomes vs. 21,803 WHO cases (224 genomes lack district; 18 labelled WesternArea unsplit). Dudas et al., Nature 2017 (CC BY-SA 4.0).',
       },
     },
@@ -366,7 +477,8 @@ const wf2 = layoutWorkflow({
       params: {
         label: 'Weekly sequenced genomes by country',
         chartTitle: 'Sequenced Makona EBOV genomes by week and country (2014–2015)',
-        subtitle: 'Collection dates (29 of 1,610 imputed by sequential bracketing). Collection date is not symptom onset date.',
+        subtitle: 'Shaded: each country’s national surge, the weeks its WHO cases were at or above half its busiest week. Collection dates (29 of 1,610 imputed by sequential bracketing). Collection date is not symptom onset date.',
+        periods: surgePeriods,
         sourceNote: 'Dudas et al., Nature 2017 (ebov/space-time@9db59a4c, CC BY-SA 4.0).',
       },
     },
@@ -375,7 +487,8 @@ const wf2 = layoutWorkflow({
       params: {
         label: 'Weekly WHO Ebola cases by country',
         chartTitle: 'WHO weekly Ebola cases by country across 63 districts (2014–2015)',
-        subtitle: 'Compare the Liberia peak in late 2014 against the sparse Liberia genome curve above.',
+        subtitle: 'Shaded: each country’s national surge, the weeks at or above half its busiest week. Compare the Liberia peak in late 2014 against the sparse Liberia genome curve above.',
+        periods: surgePeriods,
         sourceNote: 'WHO weekly case series via Dudas et al., Nature 2017 (EBOV_maxCases.csv, CC BY-SA 4.0).',
       },
     },
@@ -494,10 +607,56 @@ const wf3 = layoutWorkflow({
       params: {label: 'Two-by-two: GP82-V by country group', inputMode: 'table'},
     },
     {
+      // WHERE THE VIRUS CROSSED (the practitioner, 2026-12-16: *"the map should show where the crossing happened by a
+      // labeled line layer - crossed from Gueckedou to Kailahun and Kenema"*). Two lines between district centres,
+      // each named for what it carries; the Map marks their direction with an arrowhead, so the line says which way.
+      id: 'crossing', type: 'line_input', x: 0, y: 0,
+      params: {
+        label: 'Where the virus crossed, Gueckedou into Sierra Leone',
+        inputMethod: 'file',
+        file: 'crossing-gueckedou-to-sierra-leone.geojson',
+        data: {
+          kind: 'lines',
+          source: 'Drawn between the area-weighted centres of the three districts in geo/west-africa-63-districts.geojson, along the crossing Dudas et al. (Nature 2017) describe.',
+          features: [
+            {type: 'Feature', id: 'crossing-kailahun', properties: {
+              name: 'Gueckedou to Kailahun, 101 of 101 genomes GP82-V'},
+              geometry: {type: 'LineString', coordinates: [districtCentre('Gueckedou'), districtCentre('Kailahun')]}},
+            {type: 'Feature', id: 'crossing-kenema', properties: {
+              name: 'Gueckedou to Kenema, 75 of 75 genomes GP82-V'},
+              geometry: {type: 'LineString', coordinates: [districtCentre('Gueckedou'), districtCentre('Kenema')]}},
+          ],
+        },
+      },
+    },
+    {
+      // THE TEN OUTBREAK DISTRICTS WITH NO GENOMES, as a layer a reader can switch off (the practitioner, 2026-12-16:
+      // *"the 10 zero genome outbreak districts should be a layer on the map that can be turned on and off for
+      // amplified cognition"*). Their outlines, because a Map draws one polygon layer and that one is the GP82 shading.
+      id: 'blind_spots', type: 'line_input', x: 0, y: 0,
+      params: {
+        label: 'Outbreak districts with no genomes',
+        inputMethod: 'file',
+        file: 'outbreak-districts-with-no-genomes.geojson',
+        data: {
+          kind: 'lines',
+          source: 'The outlines of the districts in data/district-summary.csv with WHO cases and no sequenced genomes.',
+          features: blindSpotOutlines(),
+        },
+      },
+    },
+    {
       id: 'map_gp82', type: 'map_output', x: 0, y: 0,
       params: {
         label: 'Where GP82-V fixed vs. where GP82-A persisted',
         mapTitle: 'Sequenced patient genomes carrying GP82-V (%) across 63 districts',
+        // THE THREE COUNTRIES TOLD APART (the practitioner, 2026-12-16): solid, thick and red over the district
+        // shading, which is what the Map's outline choice is for (0.216).
+        outlineStyle: {line: 'solid', width: 'thick', colour: '#c0392b'},
+        // Each crossing line says which way it runs.
+        lineArrows: 'all',
+        // Two line layers: the crossing, and the districts with no genomes, each switched on its own.
+        linesInputCount: 2,
         sourceNote: 'Percentage of sequenced patient genomes with GP82-V (unshaded districts had 0 district-placed genomes). Dudas et al., Nature 2017 (CC BY-SA 4.0); geoBoundaries (CC BY 3.0 IGO).',
       },
     },
@@ -515,6 +674,8 @@ const wf3 = layoutWorkflow({
     edge('e10', 'area', 'join_gp82', 'area'),
     edge('e11', 'join_gp82', 'map_gp82', 'polygons'),
     edge('e12', 'area', 'map_gp82', 'area'),
+    edge('e13', 'crossing', 'map_gp82', 'lines'),
+    edge('e14', 'blind_spots', 'map_gp82', 'lines_2'),
   ],
 });
 
@@ -922,6 +1083,17 @@ const notes = [
     image: imgFunnel,
   },
   {
+    // WHAT THE TWO NAMES MEAN, before a reader meets them on the map (the practitioner, 2026-12-16: *"This is the
+    // first mention of GP82-V as well as GP82-A. We should have a note that explains what those two are."*).
+    kind: 'authored', id: 'explore-gp82-what-they-are', section: 'Methods', fn: 'method',
+    text: [
+      '**What GP82-A and GP82-V are**',
+      'Every Makona genome in this dataset carries an amino acid call at position 82 of the viral glycoprotein, written here as **GP82**. **GP82-A** is ancestral alanine, the form present at the Forest Guinea origin of the outbreak. **GP82-V** is valine, the form produced by the **A82V** mutation that arose early in the cross-border spread. They are two readings of one position in one protein, taken from each sequenced patient\u2019s virus.',
+      'A genome counts as GP82-A or GP82-V by what that position says, and as neither where the position could not be called. A district\u2019s percentage on the map is GP82-V among the genomes called in that district: an unshaded district is one with no called genomes, not one with no cases.',
+    ].join('\n\n'),
+    about: 'map_gp82',
+  },
+  {
     kind: 'authored', id: 'explore-gp82-gateway', section: 'Discussion', fn: 'finding',
     text: [
       '**3. Biology vs. Where We Looked — The Gueckedou–Kailahun Border**',
@@ -976,6 +1148,7 @@ const story = {
     notes: [
       'explore-mental-model',
       'explore-funnel-blindspots',
+      'explore-gp82-what-they-are',
       'explore-gp82-gateway',
       'explore-workflow-anatomy',
       'explore-guardrails',
@@ -983,6 +1156,7 @@ const story = {
     views: {
       'explore-mental-model': {lat: 8.50, lng: -10.60, zoom: 6},
       'explore-funnel-blindspots': {lat: 10.18, lng: -14.04, zoom: 8},
+      'explore-gp82-what-they-are': {lat: 8.35, lng: -10.50, zoom: 8},
       'explore-gp82-gateway': {lat: 8.35, lng: -10.50, zoom: 8},
       'explore-workflow-anatomy': {lat: 8.46, lng: -13.23, zoom: 9},
       'explore-guardrails': {lat: 6.32, lng: -10.80, zoom: 9},
@@ -1048,7 +1222,10 @@ const projectBack = validateProject(readBack.project);
 if (readBack.workflows.length !== 6) throw new Error(`Expected 6 workflows on readBack, got ${readBack.workflows.length}`);
 if (Object.keys(readBack.images ?? {}).length !== 5) throw new Error(`Expected 5 embedded images on readBack, got ${Object.keys(readBack.images ?? {}).length}`);
 if (projectBack.notes?.length !== notes.length) throw new Error(`Round-trip validateProject lost notes!`);
-if (projectBack.story?.marks?.length !== 9 || projectBack.story?.explore?.notes?.length !== 5) {
+// Counted from the story this script declares, not from a number typed here: adding a chapter or an Explore stop
+// failed this check for no reason but its own literal.
+if (projectBack.story?.marks?.length !== story.marks.length
+  || projectBack.story?.explore?.notes?.length !== story.explore.notes.length) {
   throw new Error(`Round-trip validateProject story mismatch!`);
 }
 if (Object.keys(projectBack.publication ?? {}).length !== Object.keys(publication).length) {
