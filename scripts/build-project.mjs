@@ -793,12 +793,36 @@ const wf5 = layoutWorkflow({
       id: 'tbl_pool_loc', type: 'table_output', x: 0, y: 0,
       params: {label: 'Pooled district completeness across 18 studies', inputMode: 'table'},
     },
+    // EACH STUDY AND ITS POOL WITH THEIR INTERVALS, the forest plot a pooled table is read beside: the table gives the
+    // figures, the chart gives their spread. Keyed by study, so each point is named for the study and its country.
+    {
+      id: 'chart_pool_gp82', type: 'chart_output', x: 0, y: 0,
+      params: {
+        label: 'GP82-V share: every study and its pool',
+        keyColumn: 'reference',
+        chartTitle: 'GP82-V share of sequenced genomes, by study and pooled within each country',
+        subtitle: 'Each point is one study with its 95% interval; the last point in each country is that country\u2019s pooled estimate (Paule\u2013Mandel random effects, Hartung\u2013Knapp interval).',
+        sourceNote: '18 studies compiled from Dudas et al., Nature 2017 (ebov/space-time@9db59a4c, CC BY-SA 4.0).',
+      },
+    },
+    {
+      id: 'chart_pool_loc', type: 'chart_output', x: 0, y: 0,
+      params: {
+        label: 'District completeness: every study and its pool',
+        keyColumn: 'reference',
+        chartTitle: 'Share of a study\u2019s genomes with a recorded district, by study and pooled within each country',
+        subtitle: 'Each point is one study with its 95% interval; the last point in each country is that country\u2019s pooled estimate.',
+        sourceNote: '18 studies compiled from Dudas et al., Nature 2017 (ebov/space-time@9db59a4c, CC BY-SA 4.0).',
+      },
+    },
   ],
   edges: [
     edge('e1', 'studies', 'pool_gp82', 'studies'),
     edge('e2', 'studies', 'pool_loc', 'studies'),
     edge('e3', 'pool_gp82', 'tbl_pool_gp82', 'table'),
     edge('e4', 'pool_loc', 'tbl_pool_loc', 'table'),
+    edge('e5', 'pool_gp82', 'chart_pool_gp82', 'records'),
+    edge('e6', 'pool_loc', 'chart_pool_loc', 'records'),
   ],
 });
 
@@ -1055,6 +1079,14 @@ const notes = [
     about: 'tbl_pool_gp82',
   },
   {
+    kind: 'authored', id: 'story-ch8b-forest', section: 'Results', fn: 'finding',
+    text: [
+      '**The same 18 studies, drawn (Part 5b):** The table gives every figure; this chart gives their spread. Each point is one study\u2019s GP82-V share with its 95% interval, the studies grouped by their primary country, and the last point in each group is that country\u2019s pooled estimate.',
+      'Read across Guinea and the intervals are wide and far apart \u2014 one study at 0 of 3 genomes typed, another at 2 of 2 \u2014 which is what I\u00b2 = 32% and a pooled 69.2% look like before they are summarised. Liberia and Sierra Leone sit tightly against 100%. A study with few genomes has a wide interval and little weight: the width of a whisker is how much that study is saying, not how wrong it is.',
+    ].join('\n\n'),
+    about: 'chart_pool_gp82',
+  },
+  {
     kind: 'authored', id: 'story-ch9-phylogeny', section: 'Results', fn: 'finding',
     text: [
       '**Bringing the 1,610-genome phylogeny directly into Fieldwork (Part 6, Phase B):** Workflow 6 imports the published Dudas et al. (*Nature* 2017) **1,610-genome BEAST MCC time-scaled tree** directly through `Phylogenetic tree` (`tree_input`), coloring all 1,610 tips by country (**Sierra Leone**, **Guinea**, **Liberia**) on a scale-barred vector SVG phylogram harvested into Fieldwork’s Gallery.',
@@ -1142,6 +1174,7 @@ const story = {
     {id: 'ch6-gp82-time', workflow: 'west-africa-ebola-genomics-2014/w3', node: 'chart_gp82', title: 'Part 3b · Separating biology from surveillance (2015-Q2 Guinea MinION)', note: 'story-ch6-gp82-time', date: '2015-04-01', dateEnd: '2015-06-30'},
     {id: 'ch7-drivers', workflow: 'west-africa-ebola-genomics-2014/w4', node: 'tbl_reg_intro', title: 'Part 4 · What drove sequencing effort and viral introductions?', note: 'story-ch7-drivers'},
     {id: 'ch8-studies', workflow: 'west-africa-ebola-genomics-2014/w5', node: 'tbl_pool_gp82', title: 'Part 5 · Why 18 independent sequencing teams tell different stories', note: 'story-ch8-studies'},
+    {id: 'ch8b-forest', workflow: 'west-africa-ebola-genomics-2014/w5', node: 'chart_pool_gp82', title: 'Part 5b \u00b7 How far apart the 18 studies are', note: 'story-ch8b-forest'},
     {id: 'ch9-phylogeny', workflow: 'west-africa-ebola-genomics-2014/w6', node: 'chart_div', title: 'Part 6 · Live 1,610-genome BEAST MCC phylogeny and root-to-tip clock', note: 'story-ch9-phylogeny'},
   ],
   explore: {
