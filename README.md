@@ -19,7 +19,7 @@ The project targets `story-map` and ships with complete plain-language narrative
   3. **Part 2a · Did weekly sequencing keep pace with the epidemic curve?** Multi-country weekly genomes chart (`w2 / chart_gen_country`).
   4. **Part 2b · How field platforms changed mid-outbreak:** Harmonised Illumina, Ion Torrent, and 2015 portable MinION timeline (`w2 / chart_plat`).
   5. **Part 3a · Where GP82-V fixed — and where ancestral GP82-A held on:** District GP82-V choropleth focused on the Guinea–Sierra Leone border (`w3 / map_gp82`).
-  6. **Part 3b · Separating biology from surveillance:** Monthly GP82-A vs. GP82-V chart showing why 2015-Q2 was a Guinean MinION surveillance shift, not an evolutionary reversal (`w3 / chart_gp82`).
+  6. **Part 3b · Separating biology from surveillance:** Quarterly GP82-A vs. GP82-V chart, its bars labelled as the narrative writes them (2014-Q1 ... 2015-Q2), showing why 2015-Q2 was a Guinean MinION surveillance shift, not an evolutionary reversal (`w3 / chart_gp82`).
   7. **Part 4 · What drove sequencing effort and viral introductions?** Poisson sampling and linear introductions regression results (`w4 / tbl_reg_intro`).
   8. **Part 5 · Why 18 independent sequencing teams tell different stories:** Random-effects meta-analysis across all 18 cohorts (`w5 / tbl_pool_gp82`).
 - **Conclusion (`role:conclusion`):** Synthesizes all five parts and states the four guardrails for reading viral genomics.

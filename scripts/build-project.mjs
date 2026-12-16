@@ -556,7 +556,7 @@ const wf3 = layoutWorkflow({
     },
     {
       id: 'gp82_series', type: 'case_series', x: 0, y: 0,
-      params: {label: 'Monthly GP82-A vs. GP82-V genomes', source: 'table', dateField: 'date', dateKind: 'other', period: 'month', splitBy: 'gp82', rowAsCase: true},
+      params: {label: 'Quarterly GP82-A vs. GP82-V genomes', source: 'table', dateField: 'date', dateKind: 'other', period: 'quarter', splitBy: 'gp82', rowAsCase: true},
     },
     {
       id: 'gp82_2x2', type: 'two_by_two', x: 0, y: 0,
@@ -596,8 +596,8 @@ const wf3 = layoutWorkflow({
     {
       id: 'chart_gp82', type: 'chart_output', x: 0, y: 0,
       params: {
-        label: 'Monthly GP82-A vs. GP82-V sweep',
-        chartTitle: 'Monthly sequenced EBOV genomes by GP82 amino acid (A ancestral vs. V derived)',
+        label: 'Quarterly GP82-A vs. GP82-V sweep',
+        chartTitle: 'Quarterly sequenced EBOV genomes by GP82 amino acid (A ancestral vs. V derived)',
         subtitle: 'GP82-V swept to >95% by late 2014, while ancestral GP82-A persisted in Guinea through spring 2015.',
         sourceNote: 'Dudas et al., Nature 2017 (ebov/space-time@9db59a4c, CC BY-SA 4.0).',
       },
@@ -1030,7 +1030,7 @@ const notes = [
   {
     kind: 'authored', id: 'story-ch6-gp82-time', section: 'Results', fn: 'finding',
     text: [
-      '**Separating biology from where we looked (Part 3b):** Look closely at the monthly GP82-A vs. GP82-V chart above. After GP82-V climbed from **7.1%** in 2014-Q1 to **98.0%** in 2014-Q3, ancestral **GP82-A suddenly jumped back up to 20.7%** (34 of 164 genomes) in **2015-Q2**.',
+      '**Separating biology from where we looked (Part 3b):** Look closely at the quarterly GP82-A vs. GP82-V chart above. After GP82-V climbed from **7.1%** in 2014-Q1 to **98.0%** in 2014-Q3, ancestral **GP82-A suddenly jumped back up to 20.7%** (34 of 164 genomes) in **2015-Q2**.',
       'Without our earlier chapters, that spike would look like a mysterious evolutionary reversal. **It was not.** Putting Workflow 2 and Workflow 3 together solves the puzzle immediately: spring 2015 is exactly when portable **MinION** sequencing ramped up inside Guinea — shining a spotlight on ancestral GP82-A transmission chains that had quietly persisted inside Guinea all along.',
       'Workflow 3’s `two_by_two` table formalises the regional contrast: Sierra Leone + Liberia carried **99.6%** GP82-V (1,235/1,240) versus **67.7%** in Guinea (247/365) — a prevalence ratio of **1.47 (95% CI 1.37–1.58)**. Still, an observational geographic split alone cannot separate viral fitness advantage from founder effects at the Kailahun border.',
     ].join('\n\n'),
