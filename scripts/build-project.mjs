@@ -13,9 +13,10 @@ import {join} from 'node:path';
 import {runInThisContext} from 'node:vm';
 
 const REPO = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
-const FW = '/Users/hermantolentino/workspace/digitaltwin-ph/fieldwork-batch';
+const FW = process.env.FIELDWORK || '/Users/hermantolentino/workspace/digitaltwin-ph/fieldwork-spike-genomic-b1';
 
 const {executeWorkflow, validateWorkflow} = await import(join(FW, 'build/core.js'));
+const {parseAuspiceJson} = await import(join(FW, 'build/phylo-tree.js'));
 const {dataTable, wideDataTable, declaredUnits} = await import(join(FW, 'build/data-table.js'));
 const {unitsFromFile} = await import(join(FW, 'build/boundary-source.js'));
 const {tidyLayout, crossings} = await import(join(FW, 'build/layout.js'));
@@ -641,7 +642,70 @@ const wf5 = layoutWorkflow({
 });
 
 // =========================================================================
-// EXECUTE AND VERIFY EVERY SINGLE WORKFLOW HEADLESSLY IN FIELDWORK 0.228.0
+// WORKFLOW 6 (PHASE B): 1,610-GENOME DUDAS 2017 BEAST MCC PHYLOGENY & CLOCK
+// =========================================================================
+const auspiceRaw = readFileSync(join(REPO, 'data/makona-1610-mcc-auspice.json'), 'utf8');
+const makonaTree = parseAuspiceJson(auspiceRaw, {
+  branchUnit: 'years',
+  title: 'West Africa Ebola Makona phylogeny (1,610 genomes, Dudas et al. 2017)',
+});
+
+const wf6 = layoutWorkflow({
+  schema: 'fieldwork/workflow/1',
+  name: 'How does the 1,610-genome Ebola phylogeny unfold across countries and time?',
+  nodes: [
+    {
+      id: 'tree_makona', type: 'tree_input', x: 0, y: 0,
+      params: {
+        label: 'West Africa Ebola Makona phylogeny (1,610 genomes)',
+        format: 'auspice-v2',
+        branchUnit: 'years',
+        requireRooted: true,
+        colorBy: 'country',
+        sourceInfo: {fileName: 'data/makona-1610-mcc-auspice.json', format: 'auspice-v2'},
+        data: makonaTree,
+      },
+    },
+    {
+      id: 'reg_clock', type: 'regression', x: 0, y: 0,
+      params: {
+        label: 'Root-to-tip linear regression on sampling date (1,610 tips)',
+        family: 'linear',
+        outcome: 'root_to_tip',
+        exposure: {column: 'num_date', as: 'numeric'},
+        adjust: [],
+        errors: 'wald',
+      },
+    },
+    {
+      id: 'grp_div', type: 'group_table', x: 0, y: 0,
+      params: {label: 'Mean time from epidemic root by country', by: ['country'], aggregate: 'mean'},
+    },
+    {
+      id: 'chart_div', type: 'chart_output', x: 0, y: 0,
+      params: {
+        label: 'Mean time from Guéckédou root by country',
+        keyColumn: 'country',
+        chartTitle: 'Mean phylogenetic distance from the late-2013 Guéckédou root across 1,610 Ebola genomes',
+        subtitle: 'Derived directly from Dudas et al. (Nature 2017) 1,610-genome BEAST MCC time-scaled tree (root ~Dec 2013).',
+        sourceNote: 'Dudas et al., Nature 2017 (ebov/space-time @ 9db59a4c, CC BY-SA 4.0).',
+      },
+    },
+    {
+      id: 'tbl_clock', type: 'table_output', x: 0, y: 0,
+      params: {label: 'Molecular-clock root-to-tip regression estimates', inputMode: 'table'},
+    },
+  ],
+  edges: [
+    edge('e1', 'tree_makona', 'reg_clock', 'records'),
+    edge('e2', 'reg_clock', 'tbl_clock', 'table'),
+    edge('e3', 'tree_makona', 'grp_div', 'records'),
+    edge('e4', 'grp_div', 'chart_div', 'records'),
+  ],
+});
+
+// =========================================================================
+// EXECUTE AND VERIFY EVERY SINGLE WORKFLOW HEADLESSLY IN FIELDWORK
 // =========================================================================
 const workflows = [
   {key: 'west-africa-ebola-genomics-2014/w1', wf: wf1},
@@ -649,6 +713,7 @@ const workflows = [
   {key: 'west-africa-ebola-genomics-2014/w3', wf: wf3},
   {key: 'west-africa-ebola-genomics-2014/w4', wf: wf4},
   {key: 'west-africa-ebola-genomics-2014/w5', wf: wf5},
+  {key: 'west-africa-ebola-genomics-2014/w6', wf: wf6},
 ];
 
 for (const {key, wf} of workflows) {
@@ -670,7 +735,7 @@ for (const {key, wf} of workflows) {
     }
   }
   for (const r of run.receipts) {
-    if (r.nodeId === 'moran_cov' || r.nodeId === 'gp82_2x2' || r.nodeId === 'pool_gp82' || r.nodeId === 'pool_loc') {
+    if (r.nodeId === 'moran_cov' || r.nodeId === 'gp82_2x2' || r.nodeId === 'pool_gp82' || r.nodeId === 'pool_loc' || r.nodeId === 'tree_makona' || r.nodeId === 'reg_clock') {
       console.log(`  receipt [${r.nodeId}]: ${r.method}`);
     }
   }
@@ -828,6 +893,14 @@ const notes = [
     ].join('\n\n'),
     about: 'tbl_pool_gp82',
   },
+  {
+    kind: 'authored', id: 'story-ch9-phylogeny', section: 'Results', fn: 'finding',
+    text: [
+      '**Bringing the 1,610-genome phylogeny directly into Fieldwork (Part 6, Phase B):** Workflow 6 imports the published Dudas et al. (*Nature* 2017) **1,610-genome BEAST MCC time-scaled tree** directly through `Phylogenetic tree` (`tree_input`), coloring all 1,610 tips by country (**Sierra Leone**, **Guinea**, **Liberia**) on a scale-barred vector SVG phylogram harvested into Fieldwork’s Gallery.',
+      'Connecting the emitted 1,610-tip table directly to `Regression` confirms exact root-to-tip molecular-clock scaling (**slope = 1.000 years/year**, tracing the epidemic root to **early December 2013 in Guéckédou, Guinea**), while `Total within groups` summarizes mean evolutionary time from the root across countries. As the receipt reminds readers: *branch lengths reflect sequence divergence, not direct person-to-person transmission*.',
+    ].join('\n\n'),
+    about: 'chart_div',
+  },
 
   // --- EXPLORE STOPS (each carries a bespoke plain-language mental-model diagram + map view) ---
   {
@@ -897,6 +970,7 @@ const story = {
     {id: 'ch6-gp82-time', workflow: 'west-africa-ebola-genomics-2014/w3', node: 'chart_gp82', title: 'Part 3b · Separating biology from surveillance (2015-Q2 Guinea MinION)', note: 'story-ch6-gp82-time', date: '2015-04-01', dateEnd: '2015-06-30'},
     {id: 'ch7-drivers', workflow: 'west-africa-ebola-genomics-2014/w4', node: 'tbl_reg_intro', title: 'Part 4 · What drove sequencing effort and viral introductions?', note: 'story-ch7-drivers'},
     {id: 'ch8-studies', workflow: 'west-africa-ebola-genomics-2014/w5', node: 'tbl_pool_gp82', title: 'Part 5 · Why 18 independent sequencing teams tell different stories', note: 'story-ch8-studies'},
+    {id: 'ch9-phylogeny', workflow: 'west-africa-ebola-genomics-2014/w6', node: 'chart_div', title: 'Part 6 · Live 1,610-genome BEAST MCC phylogeny and root-to-tip clock', note: 'story-ch9-phylogeny'},
   ],
   explore: {
     notes: [
@@ -971,10 +1045,10 @@ console.log(`\nWrote ${outPath}: ${gz.length.toLocaleString('en')} bytes (sha256
 const decompressed = JSON.parse(gunzipSync(readFileSync(outPath)).toString('utf8'));
 const readBack = readProjectDocument(decompressed);
 const projectBack = validateProject(readBack.project);
-if (readBack.workflows.length !== 5) throw new Error(`Expected 5 workflows on readBack, got ${readBack.workflows.length}`);
+if (readBack.workflows.length !== 6) throw new Error(`Expected 6 workflows on readBack, got ${readBack.workflows.length}`);
 if (Object.keys(readBack.images ?? {}).length !== 5) throw new Error(`Expected 5 embedded images on readBack, got ${Object.keys(readBack.images ?? {}).length}`);
 if (projectBack.notes?.length !== notes.length) throw new Error(`Round-trip validateProject lost notes!`);
-if (projectBack.story?.marks?.length !== 8 || projectBack.story?.explore?.notes?.length !== 5) {
+if (projectBack.story?.marks?.length !== 9 || projectBack.story?.explore?.notes?.length !== 5) {
   throw new Error(`Round-trip validateProject story mismatch!`);
 }
 if (Object.keys(projectBack.publication ?? {}).length !== Object.keys(publication).length) {
@@ -988,4 +1062,4 @@ for (let i = 0; i < readBack.workflows.length; i++) {
     throw new Error(`Round-trip workflow ${i + 1} failed execution!`);
   }
 }
-console.log(`Round-trip verified: validateProject OK (${Object.keys(projectBack.publication).length} publication parts, ${projectBack.notes.length} notes, ${imageCountInNotes} diagrams, ${projectBack.story.marks.length} chapters, ${projectBack.story.explore.notes.length} Explore stops); 5/5 hydrated workflows executed cleanly.`);
+console.log(`Round-trip verified: validateProject OK (${Object.keys(projectBack.publication).length} publication parts, ${projectBack.notes.length} notes, ${imageCountInNotes} diagrams, ${projectBack.story.marks.length} chapters, ${projectBack.story.explore.notes.length} Explore stops); 6/6 hydrated workflows executed cleanly.`);
